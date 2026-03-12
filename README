@@ -1,0 +1,42 @@
+Reto Tecnico
+
+Instrucciones de despliegue
+
+    1- Iniciar Minikube 
+        minikube start
+    
+    2- Habilitar metrics-server (necesario para HPA)
+        minikube addons enable metrics-server
+
+    3- Aplicar los manifiestos de Kubernetes:
+        c
+
+    4- Verificación de despliegue
+    Verificar que el deployment tenga 2 réplicas disponibles:
+        kubectl get deployments 
+    Verificar que los pods estén en estado Running:
+        kubectl get pods 
+        
+    5- Acceder a la aplicación 
+    Ejecutar:
+        minikube service reto-tecnico-service
+    Esto abrirá automáticamente el navegador mostrando la web creada.
+
+Pruebas realizadas
+    - Prueba de Liveness Probe
+    Se ingresó a un pod y se finalizó el proceso principal:
+        kubectl exec -it <pod> -- sh 
+        kill 1
+    Kubernetes reinicia automáticamente el pod.
+    Nota:
+        Para obtener el valor de <pod>, ejecutar:
+            kubectl get pods
+
+    - Prueba de HPA (Horizontal Pod Autoscaler)
+    Se generó una carga dentro del contenedor ejecutando los siguientes comandos:
+        kubectl run load-generator --image=busybox -it --rm -- /bin/sh
+        while true; do wget -q -O- http://reto-tecnico-service; done
+
+    En otra terminal, ejecutar:
+        kubectl get hpa -w
+    Se observa el incremento automático de las réplicas.
